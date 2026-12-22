@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sign In — To-Do App{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+  <h1>{{ "Create Account" if mode == "signup" else "Sign In" }}</h1>
+  <p class="muted">Your lists and tasks are saved securely to your account.</p>
+
+  <form method="post" class="stack">
+    <input type="hidden" name="mode" value="{{ mode }}" />
+    <label>
+      Email
+      <input type="email" name="email" required autocomplete="email" />
+    </label>
+    <label>
+      Password
+      <input type="password" name="password" required minlength="6" autocomplete="current-password" />
+    </label>
+    <button type="submit" class="btn btn-primary">
+      {{ "Sign Up" if mode == "signup" else "Log In" }}
+    </button>
+  </form>
+
+  <div class="auth-switch">
+    {% if mode == "signup" %}
+      Already have an account? <a href="{{ url_for('auth') }}">Log in</a>
+    {% else %}
+      Need an account? <a href="{{ url_for('auth', mode='signup') }}">Sign up</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

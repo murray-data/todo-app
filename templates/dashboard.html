@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — To-Do App{% endblock %}
+
+{% block nav %}
+  <div class="nav-right">
+    <span class="muted">{{ email }}</span>
+    <form method="post" action="{{ url_for('logout') }}">
+      <button type="submit" class="btn btn-ghost">Log out</button>
+    </form>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <aside class="panel">
+    <h2>Your Lists</h2>
+    <form method="post" action="{{ url_for('create_list') }}" class="row gap-sm">
+      <input type="text" name="title" placeholder="New list name..." required />
+      <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+
+    <ul class="list-nav">
+      {% for lst in lists %}
+        <li class="{{ 'active' if active_list and lst.id == active_list.id else '' }}">
+          <a href="{{ url_for('dashboard', list_id=lst.id) }}">{{ lst.title }}</a>
+          <form method="post" action="{{ url_for('delete_list', list_id=lst.id) }}" onsubmit="return confirm('Delete this list and all its items?');">
+            <button type="submit" class="icon-btn" title="Delete list">&times;</button>
+          </form>
+        </li>
+      {% else %}
+        <li class="muted">No lists yet. Create one above.</li>
+      {% endfor %}
+    </ul>
+  </aside>
+
+  <section class="panel">
+    {% if active_list %}
+      <div class="panel-header">
+        <h1>{{ active_list.title }}</h1>
+        <span class="muted">{{ items | selectattr('is_done') | list | length }} / {{ items | length }} done</span>
+      </div>
+
+      <form method="post" action="{{ url_for('create_item', list_id=active_list.id) }}" class="row gap-sm">
+        <input type="text" name="title" placeholder="Add a to-do item..." required />
+        <button type="submit" class="btn btn-primary">Add Item</button>
+      </form>
+
+      <ul class="items">
+        {% for item in items %}
+          <li class="item {{ 'done' if item.is_done else '' }}">
+            <form method="post" action="{{ url_for('toggle_item', item_id=item.id) }}" class="item-toggle">
+              <input type="hidden" name="list_id" value="{{ active_list.id }}" />
+              <input type="hidden" name="is_done" value="{{ 'true' if item.is_done else 'false' }}" />
+              <button type="submit" class="check-btn">{{ "✓" if item.is_done else "" }}</button>
+              <span class="item-title">{{ item.title }}</span>
+            </form>
+            <form method="post" action="{{ url_for('delete_item', item_id=item.id) }}">
+              <input type="hidden" name="list_id" value="{{ active_list.id }}" />
+              <button type="submit" class="icon-btn" title="Delete item">&times;</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="muted">No items in this list yet.</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="empty">
+        <h1>Welcome!</h1>
+        <p class="muted">Create your first list on the left to start adding items.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
